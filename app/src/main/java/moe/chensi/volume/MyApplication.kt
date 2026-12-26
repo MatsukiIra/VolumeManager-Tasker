@@ -24,6 +24,8 @@ class MyApplication : Application() {
         private const val KEY_FLOATING_BUTTON_SIZE_DP = "size_dp"
         private const val SYSTEM_VOLUME_HOOKS_PREFERENCES = "system_volume_hooks"
         private const val KEY_SYSTEM_VOLUME_HOOKS_ENABLED = "enabled"
+        private const val TOAST_PREFERENCES = "toast_reminder"
+        private const val KEY_TOAST_ENABLED = "enabled"
     }
 
     val dataStore: DataStore<Preferences> by preferencesDataStore(name = "app_volumes")
@@ -32,6 +34,9 @@ class MyApplication : Application() {
     }
     private val systemVolumeHooksPreferences by lazy {
         getSharedPreferences(SYSTEM_VOLUME_HOOKS_PREFERENCES, MODE_PRIVATE)
+    }
+    private val toastPreferences by lazy {
+        getSharedPreferences(TOAST_PREFERENCES, MODE_PRIVATE)
     }
 
     private val _floatingButtonEnabled = MutableStateFlow(false)
@@ -42,6 +47,9 @@ class MyApplication : Application() {
 
     private val _systemVolumeButtonHooksEnabled = MutableStateFlow(true)
     val systemVolumeButtonHooksEnabled = _systemVolumeButtonHooksEnabled.asStateFlow()
+
+    private val _toastEnabled = MutableStateFlow(true)
+    val toastEnabled = _toastEnabled.asStateFlow()
 
     val manager by lazy {
         Manager(this, dataStore)
@@ -58,6 +66,8 @@ class MyApplication : Application() {
         ).coerceIn(MIN_FLOATING_BUTTON_SIZE_DP, MAX_FLOATING_BUTTON_SIZE_DP)
         _systemVolumeButtonHooksEnabled.value =
             systemVolumeHooksPreferences.getBoolean(KEY_SYSTEM_VOLUME_HOOKS_ENABLED, true)
+        _toastEnabled.value =
+            toastPreferences.getBoolean(KEY_TOAST_ENABLED, true)
     }
 
     fun setFloatingButtonEnabled(enabled: Boolean) {
@@ -80,6 +90,13 @@ class MyApplication : Application() {
             putBoolean(KEY_SYSTEM_VOLUME_HOOKS_ENABLED, enabled)
         }
         _systemVolumeButtonHooksEnabled.value = enabled
+    }
+
+    fun setToastEnabled(enabled: Boolean) {
+        toastPreferences.edit {
+            putBoolean(KEY_TOAST_ENABLED, enabled)
+        }
+        _toastEnabled.value = enabled
     }
 
     override fun attachBaseContext(base: Context?) {
