@@ -167,6 +167,7 @@ class MainActivity : ComponentActivity() {
             val floatingButtonEnabled by application.floatingButtonEnabled.collectAsState()
             val floatingButtonSize by application.floatingButtonSize.collectAsState()
             val systemVolumeButtonHooksEnabled by
+            val toastEnabled by application.toastEnabled.collectAsState()
                 application.systemVolumeButtonHooksEnabled.collectAsState()
             var showAll by remember { mutableStateOf(false) }
             var crashReport by remember { mutableStateOf<String?>(null) }
@@ -434,6 +435,29 @@ class MainActivity : ComponentActivity() {
                                                 onCheckedChange = null
                                             )
                                         }
+
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .toggleable(
+                                                    value = toastEnabled,
+                                                    role = Role.Switch,
+                                                    onValueChange = { enabled ->
+                                                        application.setToastEnabled(enabled)
+                                                    }
+                                                ),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                modifier = Modifier.weight(1f),
+                                                text = stringResource(R.string.toast_reminder_toggle)
+                                            )
+                                            Switch(
+                                                checked = toastEnabled,
+                                                onCheckedChange = null
+                                            )
+                                        }
+
                                     }
                                 }
 
@@ -555,3 +579,4 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
