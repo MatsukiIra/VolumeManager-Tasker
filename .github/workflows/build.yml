@@ -1,16 +1,9 @@
+name: Build
+
 on:
   push:
     branches:
       - main
-    paths-ignore:
-      - README.md
-      - fastlane/**
-  pull_request:
-    branches:
-      - main
-    paths-ignore:
-      - README.md
-      - fastlane/**
   workflow_dispatch:
 
 jobs:
@@ -19,33 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: Setup JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "21"
           cache: "gradle"
 
-      - name: Build
-        run: ./gradlew assembleRelease
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
 
-      - name: Sign APK
-        run: |
-          echo "${{ secrets.KEYSTORE_FILE }}" | base64 -d > keystore.jks
-          $ANDROID_HOME/build-tools/34.0.0/zipalign -c -v 4 app/build/outputs/apk/release/app-release-unsigned.apk
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
-            --ks keystore.jks \
-            --ks-pass pass:${{ secrets.KEYSTORE_PASSWORD }} \
-            --ks-key-alias ${{ secrets.KEY_ALIAS }} \
-            --key-pass pass:${{ secrets.KEY_PASSWORD }} \
-            app/build/outputs/apk/release/app-release-unsigned.apk
-
-      - run: cp app/build/outputs/apk/release/app-release-unsigned.apk volume-manager.apk
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v7
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          path: volume-manager.apk
-          archive: false
+          name: VolumeManager-Tasker
+          path: app/build/outputs/apk/debug/*.apk
