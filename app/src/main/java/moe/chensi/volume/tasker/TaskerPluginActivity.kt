@@ -33,10 +33,10 @@ class TaskerPluginActivity : ComponentActivity() {
                             putExtra("com.twofortyfouram.locale.intent.extra.BUNDLE", bundle)
                             putExtra("com.twofortyfouram.locale.intent.extra.BLURB", 
                                 when (action) {
-                                    "increase" -> "增加音量 ${packageName.ifEmpty { "当前" }}"
-                                    "decrease" -> "降低音量 ${packageName.ifEmpty { "当前" }}"
+                                    "increase" -> "增加音量 ${packageName.ifEmpty { "媒体" }}"
+                                    "decrease" -> "降低音量 ${packageName.ifEmpty { "媒体" }}"
                                     "popup" -> "弹出音量界面"
-                                    "set" -> "设置音量 $level% ${packageName.ifEmpty { "当前" }}"
+                                    "set" -> "设置音量 $level% ${packageName.ifEmpty { "媒体" }}"
                                     else -> action
                                 }
                             )
@@ -84,7 +84,7 @@ fun TaskerConfigScreen(
         OutlinedTextField(
             value = packageName,
             onValueChange = { packageName = it },
-            label = { Text("包名 (空=当前播放应用)") },
+            label = { Text("包名 (空=系统媒体音量)") },
             modifier = Modifier.fillMaxWidth()
         )
 

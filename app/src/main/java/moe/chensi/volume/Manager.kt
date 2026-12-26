@@ -203,39 +203,38 @@ class Manager(context: Context, dataStore: DataStore<Preferences>) {
     }
 
     // Tasker support methods
-    // Prefer per-app volume when something is playing; otherwise fall back to system media stream.
+    // Default: system media volume. Only adjust a specific app when packageName is explicitly provided.
     fun adjustAppVolume(packageName: String?, delta: Float): String {
+        if (packageName.isNullOrBlank()) {
+            adjustSystemMediaVolume(delta)
+            return "system"
+        }
         refreshPlayers()
-        val target = resolveTargetApp(packageName)
+        val target = apps[packageName]
         if (target != null) {
             val newVolume = (target.volume + delta).coerceIn(0f, 1f)
             target.volume = newVolume
             return "app:${target.packageName}"
         }
-        // No app playing / not found → adjust system media volume
+        // Package specified but app not found → still fall back to system media
         adjustSystemMediaVolume(delta)
         return "system"
     }
 
     fun setAppVolume(packageName: String?, volume: Float): String {
+        if (packageName.isNullOrBlank()) {
+            setSystemMediaVolume(volume)
+            return "system"
+        }
         refreshPlayers()
-        val target = resolveTargetApp(packageName)
+        val target = apps[packageName]
         if (target != null) {
             target.volume = volume.coerceIn(0f, 1f)
             return "app:${target.packageName}"
         }
-        // No app playing / not found → set system media volume
+        // Package specified but app not found → still fall back to system media
         setSystemMediaVolume(volume)
         return "system"
-    }
-
-    private fun resolveTargetApp(packageName: String?): moe.chensi.volume.data.App? {
-        return if (packageName.isNullOrBlank()) {
-            // Only pick an app that is actually playing or recently played
-            apps.values.firstOrNull { it.players.isNotEmpty() || it.hasBeenPlayingRecently }
-        } else {
-            apps[packageName]
-        }
     }
 
     private fun adjustSystemMediaVolume(delta: Float) {

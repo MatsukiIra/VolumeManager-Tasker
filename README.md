@@ -71,15 +71,14 @@ This app uses the same API as MIUI's "Adjust media sound in multiple apps". Beca
 This fork adds Tasker plugin support.
 
 ### Available Actions
-- **increase**: Increase volume of a specific app (or currently playing) by ~15%. If nothing is playing, falls back to system media volume.
-- **decrease**: Decrease volume by ~15%. Same fallback.
-- **set**: Set volume to a specific level (0-100). Same fallback.
+- **increase**: Increase volume by ~15%. Defaults to system media volume.
+- **decrease**: Decrease volume by ~15%. Defaults to system media volume.
+- **set**: Set volume to a specific level (0-100). Defaults to system media volume.
 - **popup**: Open the volume popup interface
 
 ### Behavior
-- If a package name is given and the app is known, adjusts that app's volume.
-- If package name is empty and an app is currently playing (or recently played), adjusts that app.
-- **If nothing is playing**, automatically adjusts the system media stream volume (STREAM_MUSIC) instead. This lets you change media volume even when no app is playing.
+- **If package name is empty** (default): always adjusts system media stream volume (STREAM_MUSIC).
+- **If a package name is given**: adjusts that specific app's volume (falls back to system media if the app is not found).
 
 ### How to use in Tasker
 1. Create a new Task
