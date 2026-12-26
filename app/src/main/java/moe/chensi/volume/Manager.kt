@@ -190,10 +190,24 @@ class Manager(context: Context, dataStore: DataStore<Preferences>) {
     }
 
 
+
+    // Force refresh current players (for Tasker)
+    fun refreshPlayers() {
+        try {
+            val configs = audioManager.activePlaybackConfigurations
+            for (app in apps.values) {
+                app.clearPlayers()
+            }
+            processAudioPlaybackConfigurations(configs)
+        } catch (_: Exception) {}
+    }
+
     // Tasker support methods
     fun adjustAppVolume(packageName: String?, delta: Float) {
+        refreshPlayers()
         val target = if (packageName.isNullOrBlank()) {
-            apps.values.firstOrNull { it.hasBeenPlayingRecently } ?: apps.values.firstOrNull()
+            apps.values.firstOrNull { it.players.isNotEmpty() || it.hasBeenPlayingRecently }
+                ?: apps.values.firstOrNull()
         } else {
             apps[packageName]
         } ?: return
@@ -203,8 +217,10 @@ class Manager(context: Context, dataStore: DataStore<Preferences>) {
     }
 
     fun setAppVolume(packageName: String?, volume: Float) {
+        refreshPlayers()
         val target = if (packageName.isNullOrBlank()) {
-            apps.values.firstOrNull { it.hasBeenPlayingRecently } ?: apps.values.firstOrNull()
+            apps.values.firstOrNull { it.players.isNotEmpty() || it.hasBeenPlayingRecently }
+                ?: apps.values.firstOrNull()
         } else {
             apps[packageName]
         } ?: return
