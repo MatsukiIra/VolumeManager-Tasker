@@ -7,6 +7,7 @@
     <string name="floating_button_expand">Expand volume manager button</string>
     <string name="floating_button_open">Open volume manager</string>
     <string name="system_volume_button_hooks_toggle">Enable system-wide volume button hooks</string>
+    <string name="toast_reminder_toggle">Show toast reminders for Tasker actions</string>
     <string name="foreground_notification_channel_name">Background service</string>
     <string name="foreground_notification_channel_description">Keeps AppVolMgr available while running in the background.</string>
     <string name="foreground_notification_title">AppVolMgr is running</string>
@@ -63,7 +64,7 @@
     <string name="crash_report_clipboard_label">Crash report</string>
     <string name="error_message_clipboard_label">Error message</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
-    <string name="copy_report_and_close">Copy Report &amp; Close</string>
+    <string name="copy_report_and_close">Copy Report & Close</string>
     <string name="copy">Copy</string>
     <string name="unable_to_add_permission">Unable to add permission</string>
     <string name="ok">OK</string>
