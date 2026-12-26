@@ -26,7 +26,6 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -417,7 +416,6 @@ class Service : AccessibilityService() {
         preferenceScope?.cancel()
         floatingButton?.hide()
         stopForeground(STOP_FOREGROUND_REMOVE)
-        Toast.makeText(this, R.string.accessibility_service_died, Toast.LENGTH_SHORT).show()
 
         unregisterReceiver(broadcastReceiver)
         super.onDestroy()
