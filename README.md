@@ -65,3 +65,21 @@ SoundMaster uses MediaProjection API to record audio from each app and apply pos
 ## Note
 
 This app uses the same API as MIUI's "Adjust media sound in multiple apps". Because this API can only setting volume, not reading, the volume set by one app will not be reflected in the other one.
+
+## Tasker Plugin Support
+
+This fork adds Tasker plugin support.
+
+### Available Actions
+- **increase**: Increase volume of a specific app (or currently playing) by 10%
+- **decrease**: Decrease volume by 10%
+- **set**: Set volume to a specific level (0-100)
+- **popup**: Open the volume popup interface
+
+### How to use in Tasker
+1. Create a new Task
+2. Add Action → Plugin → Volume Manager (or search for the app)
+3. Configure the action type, optional package name, and volume level
+4. The blurb will show the description
+
+Alternatively, use "Send Intent" with action `com.twofortyfouram.locale.intent.action.FIRE_SETTING` and the proper bundle extras.
