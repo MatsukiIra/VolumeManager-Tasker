@@ -188,4 +188,27 @@ class Manager(context: Context, dataStore: DataStore<Preferences>) {
             }
         }
     }
+
+
+    // Tasker support methods
+    fun adjustAppVolume(packageName: String?, delta: Float) {
+        val target = if (packageName.isNullOrBlank()) {
+            apps.values.firstOrNull { it.hasBeenPlayingRecently } ?: apps.values.firstOrNull()
+        } else {
+            apps[packageName]
+        } ?: return
+
+        val newVolume = (target.volume + delta).coerceIn(0f, 1f)
+        target.volume = newVolume
+    }
+
+    fun setAppVolume(packageName: String?, volume: Float) {
+        val target = if (packageName.isNullOrBlank()) {
+            apps.values.firstOrNull { it.hasBeenPlayingRecently } ?: apps.values.firstOrNull()
+        } else {
+            apps[packageName]
+        } ?: return
+
+        target.volume = volume.coerceIn(0f, 1f)
+    }
 }
