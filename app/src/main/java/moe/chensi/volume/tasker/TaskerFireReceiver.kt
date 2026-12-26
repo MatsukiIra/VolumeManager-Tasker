@@ -25,22 +25,22 @@ class TaskerFireReceiver : BroadcastReceiver() {
 
         when (action) {
             "increase" -> {
-                val result = manager.adjustAppVolume(packageName.ifEmpty { null }, 0.15f)
-                val msg = if (result.startsWith("app:")) "已增加应用音量" else "已增加媒体音量"
+                val result = manager.adjustVolumeBySteps(packageName.ifEmpty { null }, 1)
+                val msg = if (result.startsWith("app:")) "已增加应用音量 1 级" else "已增加媒体音量 1 级"
                 mainHandler.post {
                     Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 }
             }
             "decrease" -> {
-                val result = manager.adjustAppVolume(packageName.ifEmpty { null }, -0.15f)
-                val msg = if (result.startsWith("app:")) "已降低应用音量" else "已降低媒体音量"
+                val result = manager.adjustVolumeBySteps(packageName.ifEmpty { null }, -1)
+                val msg = if (result.startsWith("app:")) "已降低应用音量 1 级" else "已降低媒体音量 1 级"
                 mainHandler.post {
                     Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 }
             }
             "set" -> {
-                val result = manager.setAppVolume(packageName.ifEmpty { null }, level / 100f)
-                val msg = if (result.startsWith("app:")) "已设置应用音量为 $level%" else "已设置媒体音量为 $level%"
+                val result = manager.setVolumeToLevel(packageName.ifEmpty { null }, level)
+                val msg = if (result.startsWith("app:")) "已设置应用音量为 $level 级" else "已设置媒体音量为 $level 级"
                 mainHandler.post {
                     Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 }

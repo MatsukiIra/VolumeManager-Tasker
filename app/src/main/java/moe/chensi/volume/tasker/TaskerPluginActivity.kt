@@ -36,7 +36,7 @@ class TaskerPluginActivity : ComponentActivity() {
                                     "increase" -> "增加音量 ${packageName.ifEmpty { "媒体" }}"
                                     "decrease" -> "降低音量 ${packageName.ifEmpty { "媒体" }}"
                                     "popup" -> "弹出音量界面"
-                                    "set" -> "设置音量 $level% ${packageName.ifEmpty { "媒体" }}"
+                                    "set" -> "设置音量 $level 级 ${packageName.ifEmpty { "媒体" }}"
                                     else -> action
                                 }
                             )
@@ -62,7 +62,7 @@ fun TaskerConfigScreen(
 ) {
     var action by remember { mutableStateOf("increase") }
     var packageName by remember { mutableStateOf("") }
-    var level by remember { mutableStateOf(50) }
+    var level by remember { mutableStateOf(8) }
 
     Column(Modifier.padding(16.dp)) {
         Text("Tasker 插件配置", style = MaterialTheme.typography.headlineSmall)
@@ -90,8 +90,8 @@ fun TaskerConfigScreen(
 
         if (action == "set") {
             Spacer(Modifier.height(8.dp))
-            Text("音量等级: $level%")
-            Slider(value = level.toFloat(), onValueChange = { level = it.toInt() }, valueRange = 0f..100f)
+            Text("音量等级: $level / 15")
+            Slider(value = level.toFloat(), onValueChange = { level = it.toInt() }, valueRange = 0f..15f, steps = 14)
         }
 
         Spacer(Modifier.height(24.dp))

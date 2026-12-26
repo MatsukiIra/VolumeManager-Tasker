@@ -203,56 +203,76 @@ class Manager(context: Context, dataStore: DataStore<Preferences>) {
     }
 
     // Tasker support methods
-    // Default: system media volume. Only adjust a specific app when packageName is explicitly provided.
-    fun adjustAppVolume(packageName: String?, delta: Float): String {
+    // Default: system media volume in absolute steps (typically 0-15).
+    // Only adjust a specific app when packageName is explicitly provided.
+    fun getSystemMediaMaxVolume(): Int {
+        return try {
+            audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        } catch (_: Exception) {
+            15
+        }
+    }
+
+    fun getSystemMediaVolume(): Int {
+        return try {
+            audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+        } catch (_: Exception) {
+            0
+        }
+    }
+
+    /** Adjust by absolute steps (e.g. +1 / -1). Returns "system" or "app:pkg". */
+    fun adjustVolumeBySteps(packageName: String?, steps: Int): String {
         if (packageName.isNullOrBlank()) {
-            adjustSystemMediaVolume(delta)
+            adjustSystemMediaBySteps(steps)
             return "system"
         }
         refreshPlayers()
         val target = apps[packageName]
         if (target != null) {
-            val newVolume = (target.volume + delta).coerceIn(0f, 1f)
-            target.volume = newVolume
+            val max = getSystemMediaMaxVolume()
+            val currentLevel = (target.volume * max).toInt()
+            val newLevel = (currentLevel + steps).coerceIn(0, max)
+            target.volume = newLevel.toFloat() / max
             return "app:${target.packageName}"
         }
-        // Package specified but app not found → still fall back to system media
-        adjustSystemMediaVolume(delta)
+        // Package specified but app not found → fall back to system media
+        adjustSystemMediaBySteps(steps)
         return "system"
     }
 
-    fun setAppVolume(packageName: String?, volume: Float): String {
+    /** Set to an absolute system level (0..max). Returns "system" or "app:pkg". */
+    fun setVolumeToLevel(packageName: String?, level: Int): String {
         if (packageName.isNullOrBlank()) {
-            setSystemMediaVolume(volume)
+            setSystemMediaToLevel(level)
             return "system"
         }
         refreshPlayers()
         val target = apps[packageName]
         if (target != null) {
-            target.volume = volume.coerceIn(0f, 1f)
+            val max = getSystemMediaMaxVolume()
+            val clamped = level.coerceIn(0, max)
+            target.volume = clamped.toFloat() / max
             return "app:${target.packageName}"
         }
-        // Package specified but app not found → still fall back to system media
-        setSystemMediaVolume(volume)
+        // Package specified but app not found → fall back to system media
+        setSystemMediaToLevel(level)
         return "system"
     }
 
-    private fun adjustSystemMediaVolume(delta: Float) {
+    private fun adjustSystemMediaBySteps(steps: Int) {
         try {
-            val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            if (max <= 0) return
-            val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
-            val step = (delta * max).toInt().coerceIn(-max, max).let { if (it == 0) if (delta > 0) 1 else -1 else it }
-            val target = (current + step).coerceIn(0, max)
+            val max = getSystemMediaMaxVolume()
+            val current = getSystemMediaVolume()
+            val target = (current + steps).coerceIn(0, max)
             audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
         } catch (_: Exception) {}
     }
 
-    private fun setSystemMediaVolume(ratio: Float) {
+    private fun setSystemMediaToLevel(level: Int) {
         try {
-            val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-            if (max <= 0) return
-            val target = (ratio.coerceIn(0f, 1f) * max).toInt().coerceIn(0, max)
+            val max = getSystemMediaMaxVolume()
+            val target = level.coerceIn(0, max)
             audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
         } catch (_: Exception) {}
     }
