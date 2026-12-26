@@ -167,8 +167,8 @@ class MainActivity : ComponentActivity() {
             val floatingButtonEnabled by application.floatingButtonEnabled.collectAsState()
             val floatingButtonSize by application.floatingButtonSize.collectAsState()
             val systemVolumeButtonHooksEnabled by
-            val toastEnabled by application.toastEnabled.collectAsState()
                 application.systemVolumeButtonHooksEnabled.collectAsState()
+            val toastEnabled by application.toastEnabled.collectAsState()
             var showAll by remember { mutableStateOf(false) }
             var crashReport by remember { mutableStateOf<String?>(null) }
             var showAboutDialog by remember { mutableStateOf(false) }
