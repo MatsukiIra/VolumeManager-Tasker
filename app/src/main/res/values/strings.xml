@@ -64,7 +64,7 @@
     <string name="crash_report_clipboard_label">Crash report</string>
     <string name="error_message_clipboard_label">Error message</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
-    <string name="copy_report_and_close">Copy Report & Close</string>
+    <string name="copy_report_and_close">Copy Report &amp; Close</string>
     <string name="copy">Copy</string>
     <string name="unable_to_add_permission">Unable to add permission</string>
     <string name="ok">OK</string>
