@@ -25,21 +25,24 @@ class TaskerFireReceiver : BroadcastReceiver() {
 
         when (action) {
             "increase" -> {
-                manager.adjustAppVolume(packageName.ifEmpty { null }, 0.15f)
+                val result = manager.adjustAppVolume(packageName.ifEmpty { null }, 0.15f)
+                val msg = if (result.startsWith("app:")) "已增加应用音量" else "已增加媒体音量"
                 mainHandler.post {
-                    Toast.makeText(context, "已增加音量", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 }
             }
             "decrease" -> {
-                manager.adjustAppVolume(packageName.ifEmpty { null }, -0.15f)
+                val result = manager.adjustAppVolume(packageName.ifEmpty { null }, -0.15f)
+                val msg = if (result.startsWith("app:")) "已降低应用音量" else "已降低媒体音量"
                 mainHandler.post {
-                    Toast.makeText(context, "已降低音量", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 }
             }
             "set" -> {
-                manager.setAppVolume(packageName.ifEmpty { null }, level / 100f)
+                val result = manager.setAppVolume(packageName.ifEmpty { null }, level / 100f)
+                val msg = if (result.startsWith("app:")) "已设置应用音量为 $level%" else "已设置媒体音量为 $level%"
                 mainHandler.post {
-                    Toast.makeText(context, "已设置音量为 $level%", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                 }
             }
             "popup" -> {

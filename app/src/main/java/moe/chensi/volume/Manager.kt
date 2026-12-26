@@ -203,28 +203,58 @@ class Manager(context: Context, dataStore: DataStore<Preferences>) {
     }
 
     // Tasker support methods
-    fun adjustAppVolume(packageName: String?, delta: Float) {
+    // Prefer per-app volume when something is playing; otherwise fall back to system media stream.
+    fun adjustAppVolume(packageName: String?, delta: Float): String {
         refreshPlayers()
-        val target = if (packageName.isNullOrBlank()) {
-            apps.values.firstOrNull { it.players.isNotEmpty() || it.hasBeenPlayingRecently }
-                ?: apps.values.firstOrNull()
-        } else {
-            apps[packageName]
-        } ?: return
-
-        val newVolume = (target.volume + delta).coerceIn(0f, 1f)
-        target.volume = newVolume
+        val target = resolveTargetApp(packageName)
+        if (target != null) {
+            val newVolume = (target.volume + delta).coerceIn(0f, 1f)
+            target.volume = newVolume
+            return "app:${target.packageName}"
+        }
+        // No app playing / not found → adjust system media volume
+        adjustSystemMediaVolume(delta)
+        return "system"
     }
 
-    fun setAppVolume(packageName: String?, volume: Float) {
+    fun setAppVolume(packageName: String?, volume: Float): String {
         refreshPlayers()
-        val target = if (packageName.isNullOrBlank()) {
+        val target = resolveTargetApp(packageName)
+        if (target != null) {
+            target.volume = volume.coerceIn(0f, 1f)
+            return "app:${target.packageName}"
+        }
+        // No app playing / not found → set system media volume
+        setSystemMediaVolume(volume)
+        return "system"
+    }
+
+    private fun resolveTargetApp(packageName: String?): moe.chensi.volume.data.App? {
+        return if (packageName.isNullOrBlank()) {
+            // Only pick an app that is actually playing or recently played
             apps.values.firstOrNull { it.players.isNotEmpty() || it.hasBeenPlayingRecently }
-                ?: apps.values.firstOrNull()
         } else {
             apps[packageName]
-        } ?: return
+        }
+    }
 
-        target.volume = volume.coerceIn(0f, 1f)
+    private fun adjustSystemMediaVolume(delta: Float) {
+        try {
+            val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            if (max <= 0) return
+            val current = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+            val step = (delta * max).toInt().coerceIn(-max, max).let { if (it == 0) if (delta > 0) 1 else -1 else it }
+            val target = (current + step).coerceIn(0, max)
+            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        } catch (_: Exception) {}
+    }
+
+    private fun setSystemMediaVolume(ratio: Float) {
+        try {
+            val max = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            if (max <= 0) return
+            val target = (ratio.coerceIn(0f, 1f) * max).toInt().coerceIn(0, max)
+            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        } catch (_: Exception) {}
     }
 }
