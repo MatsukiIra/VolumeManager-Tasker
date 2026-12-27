@@ -73,7 +73,8 @@ This fork adds Tasker plugin support.
 ### Available Actions
 - **increase**: Increase volume by 1 system step (typically 1/15). Defaults to system media volume.
 - **decrease**: Decrease volume by 1 system step. Defaults to system media volume.
-- **set**: Set volume to an absolute system level (0-15) or a Tasker variable (e.g. `%vol`). Defaults to system media volume.
+- **set**: Set volume to an absolute system level (0-15) or a Tasker variable (e.g. `%volume`). Defaults to system media volume.
+  - Note: Tasker variables must be valid names (at least 3 characters after `%`, e.g. `%volume` not `%v`).
 - **popup**: Open the volume popup interface
 
 ### Behavior

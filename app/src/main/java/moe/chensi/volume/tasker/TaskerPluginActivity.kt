@@ -37,6 +37,8 @@ class TaskerPluginActivity : ComponentActivity() {
                                 putString("action", action)
                                 putString("package", packageName)
                                 putString("level", level)
+                                // Tell Tasker to replace %variables in these keys before firing
+                                putString("net.dinglisch.android.tasker.extras.VARIABLE_REPLACE_KEYS", "level package")
                             }
                             putExtra("com.twofortyfouram.locale.intent.extra.BUNDLE", bundle)
                             putExtra("com.twofortyfouram.locale.intent.extra.BLURB", 
@@ -105,7 +107,7 @@ fun TaskerConfigScreen(
                 value = level,
                 onValueChange = { level = it },
                 label = { Text("音量等级 (0-15 或 Tasker 变量)") },
-                placeholder = { Text("例如: 8 或 %vol") },
+                placeholder = { Text("例如: 8 或 %volume") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
