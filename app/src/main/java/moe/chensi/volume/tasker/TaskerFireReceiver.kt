@@ -16,7 +16,8 @@ class TaskerFireReceiver : BroadcastReceiver() {
 
         val action = bundle?.getString("action") ?: return
         val packageName = bundle.getString("package") ?: ""
-        val level = bundle.getInt("level", 50)
+        val levelStr = bundle.getString("level") ?: "8"
+        val level = levelStr.toIntOrNull() ?: 8
 
         val application = context.applicationContext as? MyApplication ?: return
         val manager = application.manager

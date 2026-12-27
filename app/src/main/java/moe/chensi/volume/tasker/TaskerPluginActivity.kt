@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import moe.chensi.volume.MyApplication
 import moe.chensi.volume.ui.theme.VolumeManagerTheme
 
 class TaskerPluginActivity : ComponentActivity() {
@@ -19,16 +18,25 @@ class TaskerPluginActivity : ComponentActivity() {
 
         val isEdit = intent.action == "com.twofortyfouram.locale.intent.action.EDIT_SETTING"
 
+        // Load existing config when editing
+        val existingBundle = intent.getBundleExtra("com.twofortyfouram.locale.intent.extra.BUNDLE")
+        val existingAction = existingBundle?.getString("action") ?: "increase"
+        val existingPackage = existingBundle?.getString("package") ?: ""
+        val existingLevel = existingBundle?.getString("level") ?: "8"
+
         setContent {
             VolumeManagerTheme {
                 TaskerConfigScreen(
                     isEdit = isEdit,
+                    initialAction = existingAction,
+                    initialPackage = existingPackage,
+                    initialLevel = existingLevel,
                     onConfirm = { action, packageName, level ->
                         val result = Intent().apply {
                             val bundle = Bundle().apply {
                                 putString("action", action)
                                 putString("package", packageName)
-                                putInt("level", level)
+                                putString("level", level)
                             }
                             putExtra("com.twofortyfouram.locale.intent.extra.BUNDLE", bundle)
                             putExtra("com.twofortyfouram.locale.intent.extra.BLURB", 
@@ -57,12 +65,15 @@ class TaskerPluginActivity : ComponentActivity() {
 @Composable
 fun TaskerConfigScreen(
     isEdit: Boolean,
-    onConfirm: (String, String, Int) -> Unit,
+    initialAction: String,
+    initialPackage: String,
+    initialLevel: String,
+    onConfirm: (String, String, String) -> Unit,
     onCancel: () -> Unit
 ) {
-    var action by remember { mutableStateOf("increase") }
-    var packageName by remember { mutableStateOf("") }
-    var level by remember { mutableStateOf(8) }
+    var action by remember { mutableStateOf(initialAction) }
+    var packageName by remember { mutableStateOf(initialPackage) }
+    var level by remember { mutableStateOf(initialLevel) }
 
     Column(Modifier.padding(16.dp)) {
         Text("Tasker 插件配置", style = MaterialTheme.typography.headlineSmall)
@@ -90,8 +101,14 @@ fun TaskerConfigScreen(
 
         if (action == "set") {
             Spacer(Modifier.height(8.dp))
-            Text("音量等级: $level / 15")
-            Slider(value = level.toFloat(), onValueChange = { level = it.toInt() }, valueRange = 0f..15f, steps = 14)
+            OutlinedTextField(
+                value = level,
+                onValueChange = { level = it },
+                label = { Text("音量等级 (0-15 或 Tasker 变量)") },
+                placeholder = { Text("例如: 8 或 %vol") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
         }
 
         Spacer(Modifier.height(24.dp))
