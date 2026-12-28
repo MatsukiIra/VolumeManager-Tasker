@@ -50,7 +50,7 @@ fun AppVolumeSlider(
                 .weight(1f)
                 .semantics {
                     contentDescription = app.name
-                    stateDescription = "${(app.volume * 100).roundToInt()}%"
+                    stateDescription = "${(app.volume * 15).roundToInt()} / 15"
                 },
             cornerRadius = 20.dp,
             value = app.volume,
@@ -86,7 +86,7 @@ fun AppVolumeSlider(
                 )
 
                 Text(
-                    text = "${(app.volume * 100).roundToInt()}/100",
+                    text = "${(app.volume * 15).roundToInt()} / 15",
                     style = Typography.bodySmall,
                     maxLines = 1,
                 )
