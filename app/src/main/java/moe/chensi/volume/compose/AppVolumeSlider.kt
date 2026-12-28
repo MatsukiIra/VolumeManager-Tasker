@@ -55,7 +55,9 @@ fun AppVolumeSlider(
             cornerRadius = 20.dp,
             value = app.volume,
             onValueChange = { value ->
-                app.volume = value
+                // Snap to discrete 0-15 levels (same as system media volume)
+                val level = (value * 15).roundToInt().coerceIn(0, 15)
+                app.volume = level / 15f
                 onChange?.invoke()
             }) {
             Row(
