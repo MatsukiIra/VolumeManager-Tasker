@@ -165,16 +165,9 @@ data class App(
             isPlaying = true
         }
 
-        // Re-apply volume after short delays to fight against app/system resets
-        // when switching UI, overlays, PiP, etc.
-        if (_volume != 1f) {
-            scope.launch {
-                delay(300)
-                config.setVolume(_volume)
-                delay(700)
-                config.setVolume(_volume)
-            }
-        }
+        // Aggressively re-apply volume for several seconds to fight system/app resets
+        // that happen on UI switches, overlays, PiP, etc.
+        enforceVolume(config)
     }
 
     fun applyVolume(value: Float) {
@@ -186,6 +179,25 @@ data class App(
         }
         // Remove dead players
         _players.removeAll(deadPlayers)
+    }
+
+    /**
+     * Keep re-applying the current volume to a player for a few seconds.
+     * This fights against system/app resets that occur when switching UI,
+     * showing overlays, entering PiP, etc.
+     */
+    private fun enforceVolume(config: AudioPlaybackConfigurationProxy) {
+        scope.launch {
+            // Immediate + several delayed re-applies
+            val delays = longArrayOf(0, 150, 400, 800, 1500, 3000)
+            for (d in delays) {
+                if (d > 0) delay(d)
+                if (!config.setVolume(_volume)) {
+                    // Player died, stop enforcing
+                    return@launch
+                }
+            }
+        }
     }
 
     private var _isPlayer by mutableStateOf(preferences.isPlayer)
@@ -252,6 +264,11 @@ data class App(
             _volume = value
             preferences.volume = value
             savePreferences()
+
+            // Re-enforce on existing players after user adjustment
+            for (player in players) {
+                enforceVolume(player)
+            }
         }
 
     private var _hidden by mutableStateOf(preferences.hidden)
