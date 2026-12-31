@@ -164,6 +164,17 @@ data class App(
         if (config.isPlaying) {
             isPlaying = true
         }
+
+        // Re-apply volume after short delays to fight against app/system resets
+        // when switching UI, overlays, PiP, etc.
+        if (_volume != 1f) {
+            scope.launch {
+                delay(300)
+                config.setVolume(_volume)
+                delay(700)
+                config.setVolume(_volume)
+            }
+        }
     }
 
     fun applyVolume(value: Float) {
